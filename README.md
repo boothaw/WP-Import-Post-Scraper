@@ -11,8 +11,6 @@ python3 --version
 On Mac/Linux:
 
 bash
-Copy
-Edit
 python3 --version
 If Python isn't installed, download it from python.org.
 
@@ -22,15 +20,11 @@ Create a folder for your project:
 Windows:
 
 bash
-Copy
-Edit
 mkdir wordpress-importer
 cd wordpress-importer
 Mac/Linux:
 
 bash
-Copy
-Edit
 mkdir wordpress-importer
 cd wordpress-importer
 Step 3: Save the Script
@@ -43,8 +37,6 @@ Save the file.
 Alternative using terminal:
 
 bash
-Copy
-Edit
 # Create the file
 touch importer.py
 
@@ -57,27 +49,19 @@ The script needs several Python libraries. Install them using pip:
 Windows:
 
 bash
-Copy
-Edit
 pip install requests readability-lxml beautifulsoup4 lxml
 Mac/Linux:
 
 bash
-Copy
-Edit
 pip3 install requests readability-lxml beautifulsoup4 lxml
 If you get permission errors on Mac/Linux:
 
 bash
-Copy
-Edit
 pip3 install --user requests readability-lxml beautifulsoup4 lxml
 Step 5: Customize Your URLs
 Edit the importer.py file to add your specific URLs:
 
 python
-Copy
-Edit
 urls = [
     "https://your-website.com/page1",
     "https://your-website.com/page2",
@@ -92,21 +76,15 @@ Make sure you're in the wordpress-importer directory, then run:
 Windows:
 
 bash
-Copy
-Edit
 python importer.py
 Mac/Linux:
 
 bash
-Copy
-Edit
 python3 importer.py
 Step 7: Monitor the Output
 You should see output like this:
 
 yaml
-Copy
-Edit
 🚀 Starting WordPress import script...
 
 📄 Processing 1/4: https://example.com/page1
@@ -176,8 +154,6 @@ Common changes: URLs list, output filename, author info.
 
 Quick Reference Commands
 bash
-Copy
-Edit
 # Navigate to project folder
 cd wordpress-importer
 
