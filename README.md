@@ -8,8 +8,8 @@ Open your terminal/command prompt and check if Python is installed:
 python --version
 # or
 python3 --version
-On Mac/Linux:
 
+On Mac/Linux:
 bash
 python3 --version
 If Python isn't installed, download it from python.org.
@@ -18,12 +18,11 @@ Step 2: Create a Project Directory
 Create a folder for your project:
 
 Windows:
-
 bash
 mkdir wordpress-importer
 cd wordpress-importer
-Mac/Linux:
 
+Mac/Linux:
 bash
 mkdir wordpress-importer
 cd wordpress-importer
@@ -47,18 +46,18 @@ Step 4: Install Required Libraries
 The script needs several Python libraries. Install them using pip:
 
 Windows:
-
 bash
 pip install requests readability-lxml beautifulsoup4 lxml
-Mac/Linux:
 
+Mac/Linux:
 bash
 pip3 install requests readability-lxml beautifulsoup4 lxml
-If you get permission errors on Mac/Linux:
 
+If you get permission errors on Mac/Linux:
 bash
 pip3 install --user requests readability-lxml beautifulsoup4 lxml
-Step 5: Customize Your URLs
+
+Step 5: Customize Your URLs & the webiste URK used to take out internal links.
 Edit the importer.py file to add your specific URLs:
 
 python
@@ -74,11 +73,10 @@ Step 6: Run the Script
 Make sure you're in the wordpress-importer directory, then run:
 
 Windows:
-
 bash
 python importer.py
-Mac/Linux:
 
+Mac/Linux:
 bash
 python3 importer.py
 Step 7: Monitor the Output
