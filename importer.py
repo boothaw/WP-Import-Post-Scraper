@@ -10,52 +10,33 @@ from urllib.parse import urlparse
 AUTHOR_NAME = "imported_author"
 AUTHOR_LOGIN = "imported_user"
 AUTHOR_EMAIL = "imported@example.com"
-SITE_URL = "https://cccvetservice.com"  # Used for stripping internal links
+SITE_URL = "https://www.ndsanimalhospital.com"  # Used for stripping internal links
 OUTPUT_FILE = "wordpress_import.xml"
 
 # ---------- SAMPLE INPUT ----------
 urls = [
-"https://cccvetservice.com/why-early-cardiac-screenings-can-save-your-pets-life/",
-    "https://cccvetservice.com/the-power-of-the-pulse-what-your-pets-pulse-can-reveal-about-their-heart-and-circulation/",
-    "https://cccvetservice.com/how-heat-affects-your-dogs-heart-health-and-how-to-protect-them/",
-    "https://cccvetservice.com/using-ecgs-to-fine-tune-anesthesia-in-dogs-what-the-latest-research-says/",
-    "https://cccvetservice.com/can-cats-get-heartworm-too/",
-    "https://cccvetservice.com/how-to-recognize-signs-of-heart-problems-in-your-pet/",
-    "https://cccvetservice.com/the-link-between-oral-hygiene-and-your-pets-heart-health/",
-    "https://cccvetservice.com/clearing-the-air-secondhand-smokes-impact-on-your-pets-heart/",
-    "https://cccvetservice.com/how-kidney-disease-can-affect-your-pets-heart-health/",
-    "https://cccvetservice.com/taking-a-breath-palpitations-and-anxiety-in-your-pet/",
-    "https://cccvetservice.com/understanding-your-pets-heart-murmur/",
-    "https://cccvetservice.com/understanding-the-stages-of-heart-disease-in-cats/",
-    "https://cccvetservice.com/cor-triatriatum-a-congenital-heart-condition-in-pets/",
-    "https://cccvetservice.com/what-is-pulmonic-stenosis-in-dogs/",
-    "https://cccvetservice.com/what-is-atrial-fibrillation-afib-in-pets/",
-    "https://cccvetservice.com/senior-pet-heart-care-a-guide-for-owners/",
-    "https://cccvetservice.com/should-you-be-worried-about-your-pets-lack-of-energy/",
-    "https://cccvetservice.com/heart-valve-disease-in-dogs-and-cats/",
-    "https://cccvetservice.com/yes-your-pets-illness-can-lead-to-heart-complications/",
-    "https://cccvetservice.com/canine-congestive-heart-failure-management-strategies-for-a-stronger-heartbeat/",
-    "https://cccvetservice.com/sweet-dreams-for-a-healthy-heart-why-sleep-matters-for-your-dog/",
-    "https://cccvetservice.com/3-heart-problem-warning-signs-to-observe-when-your-pet-is-sleeping/",
-    "https://cccvetservice.com/how-your-pets-dental-health-affects-their-heart/",
-    "https://cccvetservice.com/heart-healthy-diet-tips-for-dogs-and-cats/",
-    "https://cccvetservice.com/heart-to-heart-the-cardiac-comparisons-between-cats-and-humans/",
-    "https://cccvetservice.com/walking-your-pet-the-paw-printed-path-to-a-healthy-heart/",
-    "https://cccvetservice.com/7-signs-of-heart-disease-in-your-dog/",
-    "https://cccvetservice.com/decoding-dilated-cardiomyopathy-dcm-in-dogs-diagnosis-treatment-and-home-monitoring/",
-    "https://cccvetservice.com/living-long-and-strong-caring-for-your-pet-with-heart-disease/",
-    "https://cccvetservice.com/keep-an-eye-on-your-pets-heart-health-with-alivecor-at-home-monitoring/",
-    "https://cccvetservice.com/systolic-anterior-motion-sam-in-cats-what-you-should-know/",
-    "https://cccvetservice.com/arvc-in-dogs-and-cats-what-to-know-and-how-to-help/",
-    "https://cccvetservice.com/acting-early-to-help-dogs-with-aortic-stenosis/",
-    "https://cccvetservice.com/pulmonary-hypertension-in-dogs-understanding-diagnosis-and-treatment/",
-    "https://cccvetservice.com/heartworm-harms-dogs-but-we-can-help/",
-    "https://cccvetservice.com/veterinary-cardiology-101/",
-    "https://cccvetservice.com/anatomy-of-the-cough/",
-    "https://cccvetservice.com/respiratory-monitoring-at-home/"
+"https://cccvetservice.com/respiratory-monitoring-at-home/",
+"https://cccvetservice.com/anatomy-of-the-cough/",
 ]
 
 parsed_site = urlparse(SITE_URL).netloc.lower()
+
+# ---------- EXTRACT SLUG FROM URL ----------
+def extract_slug_from_url(url):
+    """Extract the slug (last part of path) from URL"""
+    parsed = urlparse(url)
+    path = parsed.path.strip('/')
+    
+    if not path:
+        return None
+    
+    # Get the last segment of the path
+    slug = path.split('/')[-1]
+    
+    # Clean the slug (remove any query params or fragments that might have been included)
+    slug = slug.split('?')[0].split('#')[0]
+    
+    return slug if slug else None
 
 # ---------- SCRAPE ARTICLES ----------
 def scrape_article(url):
@@ -65,6 +46,12 @@ def scrape_article(url):
         }
         response = requests.get(url, timeout=10, headers=headers)
         response.raise_for_status()
+
+        # Extract slug from URL
+        slug = extract_slug_from_url(url)
+        if not slug:
+            print(f"⚠️  Warning: Could not extract slug from {url}")
+            slug = "untitled-post"
 
         # First, try to get title from original HTML before Readability processing
         original_soup = BeautifulSoup(response.text, "html.parser")
@@ -166,6 +153,7 @@ def scrape_article(url):
         publish_date = datetime.datetime.now()
 
         print(f"✅ Successfully scraped: {title}")
+        print(f"   Slug: {slug}")
         print(f"   Content length: {len(content_html)} characters")
 
         return {
@@ -173,6 +161,7 @@ def scrape_article(url):
             "content": content_html,
             "date": publish_date.strftime("%Y-%m-%d %H:%M:%S"),
             "url": url,
+            "slug": slug
         }
 
     except Exception as e:
@@ -226,6 +215,7 @@ def generate_wxr(posts):
         ET.SubElement(item, "{http://wordpress.org/export/1.2/}post_id").text = str(i)
         ET.SubElement(item, "{http://wordpress.org/export/1.2/}post_date").text = post["date"]
         ET.SubElement(item, "{http://wordpress.org/export/1.2/}post_date_gmt").text = post["date"]
+        ET.SubElement(item, "{http://wordpress.org/export/1.2/}post_name").text = post["slug"]
         ET.SubElement(item, "{http://wordpress.org/export/1.2/}post_type").text = "post"
         ET.SubElement(item, "{http://wordpress.org/export/1.2/}status").text = "publish"
 
@@ -233,7 +223,7 @@ def generate_wxr(posts):
         content_encoded = ET.SubElement(item, "{http://purl.org/rss/1.0/modules/content/}encoded")
         content_encoded.text = ET.CDATA(post["content"])
 
-        print(f"📝 Added post: {post['title']} ({len(post['content'])} chars)")
+        print(f"📝 Added post: {post['title']} (slug: {post['slug']}, {len(post['content'])} chars)")
 
     tree = ET.ElementTree(rss)
     tree.write(OUTPUT_FILE, encoding="utf-8", xml_declaration=True, pretty_print=True)
